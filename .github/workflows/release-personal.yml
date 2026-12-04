@@ -1,0 +1,33 @@
+name: 설치 파일 올리기 (개인용만)
+
+# 개인용 앱만 업데이트할 때 쓴다(2026-12-04). apk/personal-version.txt 를 바꾸면
+# 개인용 APK만 붙인 build-N 릴리스를 만든다. RiderLog.apk(배포용)는 붙이지 않으므로
+# 배포용 앱은 이 릴리스를 업데이트로 보지 않는다.
+# 주의: apk/version.txt(두 앱 함께)와 같은 커밋에서 바꾸지 않는다.
+
+on:
+  push:
+    paths:
+      - "apk/personal-version.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 버전 읽기
+        id: v
+        run: echo "n=$(cat apk/personal-version.txt | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+      - name: 릴리스 만들기
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ steps.v.outputs.n }}
+          name: Rider Log v1.0.${{ steps.v.outputs.n }} (개인용)
+          body: 개인용 앱 업데이트예요. 배포용 설치 파일은 https://ko123tp-collab.github.io/riderlog-app/ 에서 받아요.
+          make_latest: true
+          files: |
+            apk/RiderLog-personal.apk

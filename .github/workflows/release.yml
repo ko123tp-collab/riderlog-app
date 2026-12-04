@@ -1,0 +1,29 @@
+name: 설치 파일 올리기
+
+on:
+  push:
+    paths:
+      - "apk/version.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 버전 읽기
+        id: v
+        run: echo "n=$(cat apk/version.txt | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+      - name: 릴리스 만들기
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ steps.v.outputs.n }}
+          name: Rider Log v1.0.${{ steps.v.outputs.n }}
+          body: RiderLog.apk 를 받아서 설치하세요. 설치 방법은 https://ko123tp-collab.github.io/riderlog-app/ 에 있어요.
+          make_latest: true
+          files: |
+            apk/RiderLog.apk
+            apk/RiderLog-personal.apk
