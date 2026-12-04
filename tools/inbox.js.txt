@@ -1,0 +1,78 @@
+// Rider Log inbox (Cloudflare Worker)
+// 환경 변수: GH_TOKEN (Secret), REPO (예: ko123tp-collab/riderlog-share)
+// POST /upload  : 하루 운행 기록 {id, name, day, app, gps, data} → riders/<id>/days/<day>.json, riders/<id>/profile.json
+// POST /capture : 화면 기록 조각 {id, name, stamp, file, part, parts, data(base64 gzip)} → riders/<id>/capture/<stamp>/<file>.partNNN
+const ID = /^[0-9a-f]{8,40}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const STAMP = /^\d{8}-\d{6}$/;
+const FILE = /^\d{8}\.jsonl\.gz$/;
+const B64 = /^[A-Za-z0-9+/=]+$/;
+
+const res = (code, msg) => new Response(msg, { status: code, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+
+function b64utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function gh(env, path, init) {
+  return fetch('https://api.github.com/repos/' + env.REPO + '/contents/' + path, {
+    ...init,
+    headers: { Authorization: 'Bearer ' + env.GH_TOKEN, 'User-Agent': 'riderlog-inbox', Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+  });
+}
+
+async function put(env, path, b64, message) {
+  let sha;
+  const g = await gh(env, path, { method: 'GET' });
+  if (g.status === 200) sha = (await g.json()).sha;
+  const body = { message, content: b64 };
+  if (sha) body.sha = sha;
+  let r = await gh(env, path, { method: 'PUT', body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) {
+    // 동시에 고쳐졌으면 sha를 다시 받아 한 번 더
+    const g2 = await gh(env, path, { method: 'GET' });
+    if (g2.status === 200) body.sha = (await g2.json()).sha;
+    r = await gh(env, path, { method: 'PUT', body: JSON.stringify(body) });
+  }
+  if (r.status !== 200 && r.status !== 201) throw new Error('github ' + r.status + ' ' + (await r.text()).slice(0, 120));
+}
+
+async function profile(env, id, name, app) {
+  const p = { id, name: String(name || '').slice(0, 20), last: new Date().toISOString(), app: String(app || '').slice(0, 20) };
+  await put(env, 'riders/' + id + '/profile.json', b64utf8(JSON.stringify(p)), 'profile ' + id);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'GET') return res(200, 'Rider Log inbox');
+    if (req.method !== 'POST') return res(405, 'method');
+    if (!env.GH_TOKEN || !env.REPO) return res(500, 'not configured');
+    let j;
+    try { j = await req.json(); } catch (e) { return res(400, 'bad json'); }
+    if (!j || !ID.test(j.id || '')) return res(400, 'bad id');
+    try {
+      if (url.pathname === '/upload') {
+        if (!DAY.test(j.day || '') || typeof j.data !== 'object' || !j.data) return res(400, 'bad day/data');
+        await put(env, 'riders/' + j.id + '/days/' + j.day + '.json', b64utf8(JSON.stringify(j.data)), 'day ' + j.id + ' ' + j.day);
+        await profile(env, j.id, j.name, j.app);
+        return res(200, 'ok');
+      }
+      if (url.pathname === '/capture') {
+        const part = +j.part, parts = +j.parts;
+        if (!STAMP.test(j.stamp || '') || !FILE.test(j.file || '')) return res(400, 'bad stamp/file');
+        if (!(part >= 1 && parts >= 1 && part <= parts && parts <= 200)) return res(400, 'bad part');
+        if (typeof j.data !== 'string' || j.data.length > 3000000 || !B64.test(j.data)) return res(400, 'bad data');
+        const path = 'riders/' + j.id + '/capture/' + j.stamp + '/' + j.file + '.part' + String(part).padStart(3, '0') + 'of' + String(parts).padStart(3, '0');
+        await put(env, path, j.data, 'capture ' + j.id + ' ' + j.file + ' ' + part + '/' + parts);
+        return res(200, 'ok');
+      }
+      return res(404, 'not found');
+    } catch (e) {
+      return res(502, String(e.message || e).slice(0, 160));
+    }
+  },
+};
