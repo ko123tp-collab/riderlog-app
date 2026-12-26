@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rider Log 카메라 편집</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#111827;--sub:#5b6472;--line:#dfe3e8;--pri:#c2470b;--ok:#15803d;--red:#dc2626;--blue:#2563eb}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-columns:380px 1fr;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:#9aa3af}
+button:disabled{opacity:.4;cursor:default}
+button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+button.del{color:var(--red)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+aside{display:flex;flex-direction:column;min-height:0;background:var(--card);border-right:1px solid var(--line)}
+header{padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}
+.sub{color:var(--sub);font-size:13px}
+.bar{height:6px;border-radius:9px;background:#e8ebef;margin:8px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#list{flex:1;min-height:0;overflow:auto}
+.it{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 16px;align-items:flex-start}
+.it:hover{background:#f8fafc}
+.it.sel{background:#fff3ea;box-shadow:inset 3px 0 var(--pri)}
+.num{flex:none;min-width:24px;height:24px;padding:0 4px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.num.done{background:var(--ok)}
+.nm{font-weight:600;word-break:keep-all}
+.warn{color:#b45309}.good{color:var(--ok)}
+footer{padding:12px 16px;border-top:1px solid var(--line)}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;position:relative}
+#views{display:grid;min-height:0;grid-template-rows:minmax(0,1fr)}
+#views.pano{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+#mapbox,#panobox{position:relative;min-height:0;min-width:0;overflow:hidden}
+#panobox{display:none;border-top:3px solid var(--ink);background:#222}
+#views.pano #panobox{display:block}
+#map,#pano{position:absolute!important;inset:0;width:100%;height:100%}
+.tools{position:absolute;z-index:200;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.tools button{box-shadow:0 1px 4px #0003}
+#hint{position:absolute;z-index:200;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:600;display:none;text-align:center;max-width:90%}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--sub)}
+#edit{background:var(--card);border-top:1px solid var(--line);padding:12px 16px;min-height:128px}
+#edit .top{display:flex;gap:10px;align-items:center;margin-bottom:9px}
+#edit input.name{flex:1;min-width:120px;font-weight:700;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+#edit .grp{display:flex;gap:6px;align-items:center;margin-right:16px}
+#edit .lb{color:var(--sub);font-size:13px}
+#edit input.memo{flex:1;min-width:180px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+dialog{border:0;border-radius:14px;padding:20px;width:min(640px,92vw);box-shadow:0 10px 50px #0005}
+dialog h2{margin:0 0 6px;font-size:18px}
+dialog textarea{width:100%;height:220px;border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.5 Consolas,monospace;margin:10px 0}
+.mk{position:relative;width:0;height:0}
+.mk .dot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0007;font:700 12px/22px sans-serif;text-align:center}
+.mk.done .dot{background:var(--ok)}
+.mk.sel .dot{box-shadow:0 0 0 4px #f59e0b,0 1px 6px #0009;cursor:move}
+.mk .ar{position:absolute;left:-9px;top:-44px;width:18px;height:44px;transform-origin:9px 44px;pointer-events:none}
+.ghost{width:12px;height:12px;margin:-6px;border-radius:50%;border:2px dashed #374151;background:#fff9}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}main{order:-1}aside{border:0}}
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>후면 단속 카메라 편집</h1>
+    <div class="sub" id="stat"></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="row" id="filters"></div>
+  </header>
+  <div id="list"></div>
+  <footer>
+    <div class="row">
+      <button class="pri" id="exp">내보내기</button>
+      <button id="undo">되돌리기</button>
+      <button id="imp">불러오기</button>
+    </div>
+    <div class="sub" id="saved" style="margin-top:8px"></div>
+  </footer>
+</aside>
+<main>
+  <div id="views">
+    <div id="mapbox">
+      <div id="map"></div><div id="msg">지도 불러오는 중…</div>
+      <div class="tools">
+        <button id="tMap" class="on">일반</button><button id="tSat">위성</button>
+        <button id="tPano">거리뷰</button><button id="tAdd">+ 카메라 추가</button><button id="tAll">전체 보기</button>
+      </div>
+      <div id="hint" role="status"></div>
+    </div>
+    <div id="panobox"><div id="pano"></div>
+      <div class="tools" style="top:auto;bottom:12px">
+        <button id="pLook">카메라 쪽 보기</button>
+        <button id="pDir" class="pri">지금 보는 방향 = 차 가는 방향</button>
+        <button id="pMove">지도에서 거리뷰 자리 고르기</button>
+        <button id="pClose">거리뷰 닫기</button>
+      </div>
+    </div>
+  </div>
+  <section id="edit"></section>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+const BASE = [{"id": 1, "name": "매헌지하차도 (코스트코 양재점 앞)", "lat": 37.460863, "lng": 127.036653, "speed": 50, "dir": null, "official": true},
+ {"id": 2, "name": "강남대로 양재역 남쪽", "lat": 37.478612, "lng": 127.038201, "speed": 50, "dir": 171, "official": true},
+ {"id": 3, "name": "남부터미널역 사거리", "lat": 37.4833285, "lng": 127.0171946, "speed": 50, "dir": null, "official": false},
+ {"id": 4, "name": "효령로 국제전자센터 북쪽", "lat": 37.485309, "lng": 127.017888, "speed": 50, "dir": 134, "official": true},
+ {"id": 5, "name": "남부순환로 서울연구원 앞", "lat": 37.482653, "lng": 127.021372, "speed": 60, "dir": 284, "official": true},
+ {"id": 6, "name": "서초3동 SC제일은행 앞", "lat": 37.4873836, "lng": 127.0096753, "speed": 50, "dir": null, "official": false},
+ {"id": 7, "name": "서운로 서운중학교 북쪽", "lat": 37.4951274, "lng": 127.0251636, "speed": 30, "dir": null, "official": false},
+ {"id": 8, "name": "서이초등학교 서쪽", "lat": 37.4913969, "lng": 127.0247273, "speed": 30, "dir": null, "official": false},
+ {"id": 9, "name": "방배본동 주민센터 남쪽", "lat": 37.491454, "lng": 126.987053, "speed": 30, "dir": null, "official": true},
+ {"id": 10, "name": "방배초등학교 앞 (7호선 내방역 서쪽)", "lat": 37.4855123, "lng": 126.9841936, "speed": 50, "dir": null, "official": false},
+ {"id": 11, "name": "방배1동 주민센터 앞", "lat": 37.483445, "lng": 126.996206, "speed": 50, "dir": 156, "official": true},
+ {"id": 12, "name": "방배역 북쪽", "lat": 37.48095, "lng": 126.99637, "speed": 50, "dir": null, "official": true},
+ {"id": 13, "name": "이수중학교 앞", "lat": 37.4811123, "lng": 126.9883591, "speed": 30, "dir": null, "official": false},
+ {"id": 14, "name": "방배 2호선 남쪽 (동덕여고 서쪽)", "lat": 37.475468, "lng": 126.987586, "speed": 50, "dir": 264, "official": true},
+ {"id": 15, "name": "잠원동 라이프미성2차 앞", "lat": 37.522752, "lng": 127.020119, "speed": 50, "dir": null, "official": true},
+ {"id": 16, "name": "잠원로 오티에르반포 앞 ①", "lat": 37.5200919, "lng": 127.0142522, "speed": 50, "dir": null, "official": false},
+ {"id": 17, "name": "잠원로 오티에르반포 앞 ②", "lat": 37.5192967, "lng": 127.0169885, "speed": 50, "dir": null, "official": false},
+ {"id": 18, "name": "잠원역 서쪽", "lat": 37.5124592, "lng": 127.010718, "speed": 30, "dir": null, "official": false},
+ {"id": 19, "name": "반포역 서쪽 ①", "lat": 37.5077629, "lng": 127.0094354, "speed": 50, "dir": null, "official": false},
+ {"id": 20, "name": "반포역 ②", "lat": 37.5078796, "lng": 127.0111819, "speed": 50, "dir": null, "official": false},
+ {"id": 21, "name": "신반포2차 앞 (반포한강공원 방향)", "lat": 37.507807, "lng": 126.999576, "speed": 50, "dir": 142, "official": true},
+ {"id": 22, "name": "신반포역", "lat": 37.5099237, "lng": 127.0083355, "speed": 50, "dir": null, "official": false},
+ {"id": 23, "name": "서울세화초 북쪽", "lat": 37.5023963, "lng": 126.9912224, "speed": 50, "dir": null, "official": false},
+ {"id": 24, "name": "서초소방서 앞", "lat": 37.49827, "lng": 126.991416, "speed": 50, "dir": 222, "official": true},
+ {"id": 25, "name": "학동초등학교 앞", "lat": 37.512702, "lng": 127.042794, "speed": 50, "dir": 165, "official": true},
+ {"id": 26, "name": "역삼 아르누보씨티 북쪽", "lat": 37.5043521, "lng": 127.0418755, "speed": 50, "dir": null, "official": false},
+ {"id": 27, "name": "대치4동 (선릉역 남쪽)", "lat": 37.501419, "lng": 127.053082, "speed": 50, "dir": null, "official": true},
+ {"id": 28, "name": "강남세브란스병원 앞", "lat": 37.4939126, "lng": 127.0461939, "speed": 50, "dir": null, "official": false},
+ {"id": 29, "name": "개포우성1차 앞 (양재천)", "lat": 37.4902551, "lng": 127.0621339, "speed": 30, "dir": null, "official": false},
+ {"id": 30, "name": "개포주공6단지 앞", "lat": 37.486491, "lng": 127.068674, "speed": 30, "dir": 145, "official": true},
+ {"id": 31, "name": "써밋옆", "lat": 37.502429, "lng": 127.023484, "speed": 30, "dir": 147, "official": true}], BASE_AT = '2026-12-26 09:27', KEY = 'riderlog-cams-v1', NCP = '96863tzj8d';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DN = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
+const dirName = d => DN[Math.round(d / 45) % 8] + '쪽';
+const base = id => BASE.find(b => b.id === id);
+const fresh = () => BASE.map(b => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng, speed: b.speed, dir: b.dir, done: false, memo: '' }));
+let cams = fresh(), sel = null, mode = null, filter = 'all', hist = [], storeOk = true;
+
+function valid(a) {
+  return Array.isArray(a) && a.every(c => c && Number.isInteger(c.id) && typeof c.name === 'string' && c.lat > 33 && c.lat < 39 && c.lng > 124 && c.lng < 132 && (c.dir == null || Number.isFinite(c.dir)) && Number.isFinite(c.speed))
+    && new Set(a.map(c => c.id)).size === a.length;
+}
+const clean = a => a.map(c => ({ id: c.id, name: c.name, lat: c.lat, lng: c.lng, speed: c.speed, dir: c.dir == null ? null : ((Math.round(c.dir) % 360) + 360) % 360, done: !!c.done, memo: String(c.memo || '') }));
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && valid(s.cams)) cams = clean(s.cams); } catch (e) { storeOk = false; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ cams })); storeOk = true; } catch (e) { storeOk = false; } }
+function change(fn) { hist.push(JSON.stringify(cams)); if (hist.length > 100) hist.shift(); fn(); save(); draw(); }
+function undo() { if (!hist.length) return; cams = JSON.parse(hist.pop()); if (!cams.some(c => c.id === sel)) sel = null; setMode(null); save(); draw(); }
+
+/* ---- 계산 ---- */
+const R = Math.PI / 180;
+function bearing(a, b, c, d) { const y = Math.sin((d - b) * R) * Math.cos(c * R), x = Math.cos(a * R) * Math.sin(c * R) - Math.sin(a * R) * Math.cos(c * R) * Math.cos((d - b) * R); return (Math.atan2(y, x) / R + 360) % 360; }
+function meters(a, b, c, d) { return Math.hypot((a - c) * 111000, (b - d) * 111320 * Math.cos(a * R)); }
+const r7 = v => Math.round(v * 1e7) / 1e7;
+function diff(c) {
+  const b = base(c.id); if (!b) return ['추가'];
+  const o = [], m = meters(c.lat, c.lng, b.lat, b.lng);
+  if (m >= .5) o.push('위치 ' + Math.round(m) + 'm'); if (c.dir !== b.dir) o.push('방향'); if (c.speed !== b.speed) o.push('속도'); if (c.name !== b.name) o.push('이름');
+  return o;
+}
+const gone = () => BASE.filter(b => !cams.some(c => c.id === b.id));
+
+/* ---- 지도 ---- */
+let map, marks = [], pano, panoOk = false, viewer, street;
+const LL = (a, b) => new naver.maps.LatLng(a, b);
+function loadMap() {
+  let tries = ['ncpKeyId', 'ncpClientId'], ok = false;
+  const fail = () => { $('msg').style.display = 'grid'; $('msg').innerHTML = '네이버 지도를 불러오지 못했어요.<br>인터넷 연결을 확인하고 새로고침해 주세요.'; };
+  const go = () => {
+    const p = tries.shift(); if (!p) return fail();
+    window.navermap_authFailure = () => { map = null; $('map').innerHTML = ''; delete window.naver; go(); };
+    const s = document.createElement('script');
+    s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?' + p + '=' + NCP + '&submodules=panorama';
+    s.onload = () => { if (!window.naver || !naver.maps) return; naver.maps.onJSContentLoaded = () => { panoOk = true; }; setTimeout(() => { if (window.naver && naver.maps && !map) initMap(); }, 300); };
+    s.onerror = fail; document.head.appendChild(s);
+  };
+  go();
+}
+function initMap() {
+  $('msg').style.display = 'none';
+  map = new naver.maps.Map('map', { center: LL(37.4955, 127.03), zoom: 14, scaleControl: true, mapDataControl: false, zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT } });
+  naver.maps.Event.addListener(map, 'click', e => {
+    const la = r7(e.coord.lat()), ln = r7(e.coord.lng());
+    if (mode === 'add') { const id = Math.max(1000, ...cams.map(c => c.id)) + 1; setMode(null); change(() => { cams.push({ id, name: '새 카메라', lat: la, lng: ln, speed: 50, dir: null, done: false, memo: '' }); sel = id; }); }
+    else if (mode === 'dir') { const c = cur(); setMode(null); if (c) change(() => { c.dir = Math.round(bearing(c.lat, c.lng, la, ln)) % 360; }); }
+    else if (mode === 'pano') { setMode(null); showPano(la, ln); }
+  });
+  all(); drawMarks();
+}
+function all() { if (!map || !cams.length) return; const b = new naver.maps.LatLngBounds(LL(cams[0].lat, cams[0].lng), LL(cams[0].lat, cams[0].lng)); cams.forEach(c => b.extend(LL(c.lat, c.lng))); map.fitBounds(b); }
+const arrow = d => d == null ? '' : '<svg class="ar" style="transform:rotate(' + d + 'deg)" viewBox="0 0 18 44"><path d="M9 0 17 13H12V32H6V13H1Z" fill="#15803d" stroke="#fff" stroke-width="1.5"/></svg>';
+function drawMarks() {
+  if (!map) return;
+  marks.forEach(m => m.setMap(null)); marks = [];
+  for (const c of cams) {
+    const on = c.id === sel, b = base(c.id);
+    if (on && b && meters(c.lat, c.lng, b.lat, b.lng) >= .5) {
+      marks.push(new naver.maps.Marker({ map, position: LL(b.lat, b.lng), clickable: false, icon: { content: '<div class="ghost"></div>', anchor: new naver.maps.Point(0, 0) } }));
+      marks.push(new naver.maps.Polyline({ map, path: [LL(b.lat, b.lng), LL(c.lat, c.lng)], strokeColor: '#374151', strokeWeight: 2, strokeStyle: 'shortdash', clickable: false }));
+    }
+    const m = new naver.maps.Marker({ map, position: LL(c.lat, c.lng), draggable: on && !mode, zIndex: on ? 100 : 10, title: c.name,
+      icon: { content: '<div class="mk' + (c.done ? ' done' : '') + (on ? ' sel' : '') + '">' + arrow(c.dir) + '<div class="dot">' + (c.id > 1000 ? '+' : c.id) + '</div></div>', anchor: new naver.maps.Point(0, 0) } });
+    naver.maps.Event.addListener(m, 'click', () => { if (!mode) pick(c.id, false); });
+    naver.maps.Event.addListener(m, 'dragend', () => { const p = m.getPosition(), x = cams.find(k => k.id === c.id); if (x) change(() => { x.lat = r7(p.lat()); x.lng = r7(p.lng()); }); });
+    marks.push(m);
+  }
+}
+
+/* ---- 거리뷰 ---- */
+function showPano(la, ln) {
+  if (!map) return;
+  if (!panoOk || !naver.maps.Panorama) return hint('거리뷰를 아직 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.', 3000);
+  $('views').classList.add('pano'); $('tPano').classList.add('on');
+  setTimeout(() => {
+    map.autoResize && map.autoResize();
+    if (!street) street = new naver.maps.StreetLayer(); street.setMap(map);
+    if (!pano) {
+      pano = new naver.maps.Panorama('pano', { position: LL(la, ln), pov: { pan: 0, tilt: 0, fov: 100 }, zoomControl: true, aroundControl: true });
+      naver.maps.Event.addListener(pano, 'pano_changed', () => { eye(); if (needLook) { needLook = false; look(); } });
+      naver.maps.Event.addListener(pano, 'pov_changed', eye);
+      naver.maps.Event.addListener(pano, 'pano_status', s => { if (s === 'ERROR') hint('이 자리 가까이에는 거리뷰가 없어요. 파란 선이 있는 길을 골라 주세요.', 4000); });
+    } else pano.setPosition(LL(la, ln));
+    needLook = true;
+    const s = pano.getSize && $('panobox'); if (s) pano.setSize(new naver.maps.Size(s.clientWidth, s.clientHeight));
+  }, 30);
+}
+let needLook = false;
+const panoAt = () => { try { const l = pano.getLocation(); return l && l.coord ? l.coord : pano.getPosition(); } catch (e) { return null; } };
+const pan = () => ((pano.getPov().pan % 360) + 360) % 360;
+function look() { const c = cur(), p = pano && panoAt(); if (!c || !p) return; if (meters(p.lat(), p.lng(), c.lat, c.lng) > 1) pano.setPov({ pan: bearing(p.lat(), p.lng(), c.lat, c.lng), tilt: 5, fov: 100 }); }
+function eye() {
+  const p = pano && panoAt(); if (!p || !map) return;
+  const icon = { content: '<div class="mk"><svg class="ar" style="top:-34px;transform-origin:9px 34px;height:34px;transform:rotate(' + pan() + 'deg)" viewBox="0 0 18 34"><path d="M9 34 0 4Q9-2 18 4Z" fill="#2563eb99"/></svg><div class="dot" style="background:#2563eb;left:-8px;top:-8px;width:16px;height:16px"></div></div>', anchor: new naver.maps.Point(0, 0) };
+  if (!viewer) viewer = new naver.maps.Marker({ map, position: p, icon, clickable: false, zIndex: 5 }); else { viewer.setMap(map); viewer.setPosition(p); viewer.setIcon(icon); }
+}
+function closePano() { $('views').classList.remove('pano'); $('tPano').classList.remove('on'); if (viewer) viewer.setMap(null); if (street) street.setMap(null); if (mode === 'pano') setMode(null); setTimeout(() => map && map.autoResize && map.autoResize(), 30); }
+
+/* ---- 화면 ---- */
+const cur = () => cams.find(c => c.id === sel);
+let hintT;
+function hint(t, ms) { clearTimeout(hintT); $('hint').textContent = t || ''; $('hint').style.display = t ? 'block' : 'none'; if (ms) hintT = setTimeout(() => setMode(mode), ms); }
+function setMode(m) {
+  mode = m; $('tAdd').classList.toggle('on', m === 'add'); $('pMove').classList.toggle('on', m === 'pano');
+  hint({ add: '지도에서 카메라가 있는 자리를 누르세요 (Esc 취소)', dir: '차가 가는 쪽 도로를 지도에서 누르세요 (Esc 취소)', pano: '거리뷰로 볼 자리를 지도에서 누르세요 (Esc 취소)' }[m] || '');
+  drawMarks();
+}
+function pick(id, move) {
+  sel = id; setMode(null); draw(); const c = cur(); if (!c || !map) return;
+  if (move) { map.setCenter(LL(c.lat, c.lng)); if (map.getZoom() < 18) map.setZoom(18); }
+  if ($('views').classList.contains('pano')) showPano(c.lat, c.lng);
+  const el = document.querySelector('.it.sel'); if (el) el.scrollIntoView({ block: 'nearest' });
+}
+const FIL = { all: ['전체', () => true], todo: ['확인 전', c => !c.done], nodir: ['방향 없음', c => c.dir == null], mod: ['고친 것', c => diff(c).length > 0] };
+function draw() {
+  const done = cams.filter(c => c.done).length;
+  $('stat').textContent = cams.length + '대 중 ' + done + '대 확인 끝 · 방향 지정 ' + cams.filter(c => c.dir != null).length + '대';
+  $('prog').style.width = (cams.length ? done / cams.length * 100 : 0) + '%';
+  $('filters').innerHTML = Object.entries(FIL).map(([k, f]) => '<button data-f="' + k + '" class="' + (filter === k ? 'on' : '') + '">' + f[0] + ' ' + cams.filter(f[1]).length + '</button>').join('');
+  const rows = cams.filter(FIL[filter][1]);
+  $('list').innerHTML = rows.map(c => { const d = diff(c); return '<button class="it' + (c.id === sel ? ' sel' : '') + '" data-id="' + c.id + '"><span class="num' + (c.done ? ' done' : '') + '">' + (c.id > 1000 ? '+' : c.id) + '</span><span><span class="nm">' + esc(c.name) + '</span><br><span class="sub">' + c.speed + 'km · ' + (c.dir == null ? '<span class="warn">방향 없음</span>' : dirName(c.dir) + '으로 갈 때') + (d.length ? ' · <span class="good">' + d.join(', ') + (d[0] === '추가' ? '됨' : ' 고침') + '</span>' : '') + '</span></span></button>'; }).join('') || '<div class="sub" style="padding:24px 16px">여기에 해당하는 카메라가 없어요.</div>';
+  $('undo').disabled = !hist.length;
+  $('saved').innerHTML = storeOk ? '고치면 이 브라우저에 바로 저장돼요. 앱에 넣으려면 내보내기를 눌러 Claude에게 보내 주세요.' : '<span class="warn">이 브라우저에 저장이 안 돼요. 창을 닫기 전에 꼭 내보내기를 눌러 주세요.</span>';
+  drawEdit(); drawMarks();
+}
+function drawEdit() {
+  const c = cur(), b = c && base(c.id);
+  if (!c) { $('edit').innerHTML = '<b>왼쪽 목록이나 지도에서 카메라를 고르세요.</b><div class="sub" style="margin-top:4px">고른 카메라(노란 테두리)만 끌어서 옮길 수 있어요. 초록 화살표는 차가 가는 방향이고, 그 방향으로 갈 때만 알림이 울려요.</div>'; return; }
+  $('edit').innerHTML = '<div class="top"><input class="name" id="eName" aria-label="카메라 이름" value="' + esc(c.name) + '"><button id="eDone" class="' + (c.done ? '' : 'pri') + '">' + (c.done ? '확인 취소' : '확인 끝, 다음') + '</button></div>' +
+    '<div class="row" style="margin-bottom:9px"><span class="grp"><span class="lb">제한속도</span>' + [30, 40, 50, 60, 70, 80].map(v => '<button data-s="' + v + '" class="' + (c.speed === v ? 'on' : '') + '">' + v + '</button>').join('') + '</span>' +
+    '<span class="grp"><span class="lb">방향</span><b>' + (c.dir == null ? '없음' : dirName(c.dir) + ' ' + c.dir + '°') + '</b><button id="eDir">지도에서 지정</button>' + (c.dir == null ? '' : '<button id="eFlip">반대로</button><button id="eNo">방향 지우기</button>') + '</span></div>' +
+    '<div class="row"><input class="memo" id="eMemo" aria-label="메모" placeholder="메모 (예: 거리뷰로 확인, 현장 확인 필요)" value="' + esc(c.memo) + '">' + (b && diff(c).length ? '<button id="eBack">처음 값으로</button>' : '') + '<button id="eDel" class="del">삭제</button></div>';
+  $('eName').onchange = e => { const v = e.target.value.trim(); if (v && v !== c.name) change(() => c.name = v); else e.target.value = c.name; };
+  $('eMemo').onchange = e => change(() => c.memo = e.target.value.trim());
+  $('eDone').onclick = () => { const was = c.done; change(() => c.done = !was); if (!was) { const i = cams.indexOf(c), n = [...cams.slice(i + 1), ...cams.slice(0, i)].find(x => !x.done); if (n) pick(n.id, true); else hint('모두 확인했어요. 내보내기를 눌러 주세요.', 4000); } };
+  $('eDir').onclick = () => setMode(mode === 'dir' ? null : 'dir');
+  if (c.dir != null) { $('eFlip').onclick = () => change(() => c.dir = (c.dir + 180) % 360); $('eNo').onclick = () => change(() => c.dir = null); }
+  if ($('eBack')) $('eBack').onclick = () => change(() => Object.assign(c, { name: b.name, lat: b.lat, lng: b.lng, speed: b.speed, dir: b.dir }));
+  $('eDel').onclick = () => { change(() => { cams = cams.filter(x => x.id !== c.id); sel = null; }); hint('삭제했어요. 되돌리기로 살릴 수 있어요.', 3000); };
+  document.querySelectorAll('#edit [data-s]').forEach(x => x.onclick = () => { if (c.speed !== +x.dataset.s) change(() => c.speed = +x.dataset.s); });
+}
+
+/* ---- 내보내기 ---- */
+function outText() {
+  const o = { v: 1, base: BASE_AT, at: new Date().toLocaleString('sv-SE'), deleted: gone().map(b => ({ id: b.id, name: b.name })), cams: cams.map(c => ({ ...c, change: diff(c) })) };
+  return '{"v":1,"base":' + JSON.stringify(o.base) + ',"at":' + JSON.stringify(o.at) + ',"deleted":' + JSON.stringify(o.deleted) + ',"cams":[\n' + o.cams.map(c => JSON.stringify(c)).join(',\n') + '\n]}';
+}
+function openExp() {
+  const t = outText(), n = cams.filter(c => diff(c).length).length, g = gone().length;
+  $('dlg').innerHTML = '<h2>내보내기</h2><div class="sub">고치거나 추가한 카메라 ' + n + '대, 삭제 ' + g + '대. 아래 글을 복사해서 Claude 대화에 붙여넣거나, 파일로 받아 첨부해 주세요.</div><textarea readonly id="dT">' + esc(t) + '</textarea><div class="row"><button class="pri" id="dC">복사</button><button id="dF">파일로 받기</button><button id="dX">닫기</button></div>';
+  $('dC').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { $('dT').select(); ok = document.execCommand('copy'); } $('dC').textContent = ok ? '복사했어요' : 'Ctrl+C로 복사해 주세요'; };
+  $('dF').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = 'riderlog-cams.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  $('dX').onclick = () => $('dlg').close(); $('dlg').showModal();
+}
+function openImp() {
+  $('dlg').innerHTML = '<h2>불러오기</h2><div class="sub">전에 내보낸 글을 붙여넣으면 이어서 고칠 수 있어요. 지금 화면의 내용은 바뀌지만 되돌리기로 살릴 수 있어요.</div><textarea id="dT"></textarea><div class="row"><button class="pri" id="dC">불러오기</button><button id="dR">맨 처음 목록으로</button><button id="dX">닫기</button><span class="warn" id="dE"></span></div>';
+  $('dC').onclick = () => { let a; try { a = JSON.parse($('dT').value).cams; } catch (e) { } if (!valid(a)) { $('dE').textContent = '내보낸 글이 아니에요. 전체를 복사했는지 봐 주세요.'; return; } change(() => { cams = clean(a); sel = null; }); $('dlg').close(); all(); };
+  $('dR').onclick = () => { change(() => { cams = fresh(); sel = null; }); $('dlg').close(); all(); };
+  $('dX').onclick = () => $('dlg').close(); $('dlg').showModal();
+}
+
+$('filters').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } };
+$('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) pick(+b.dataset.id, true); };
+$('undo').onclick = undo; $('exp').onclick = openExp; $('imp').onclick = openImp;
+$('tMap').onclick = () => { map && map.setMapTypeId(naver.maps.MapTypeId.NORMAL); $('tMap').classList.add('on'); $('tSat').classList.remove('on'); };
+$('tSat').onclick = () => { map && map.setMapTypeId(naver.maps.MapTypeId.HYBRID); $('tSat').classList.add('on'); $('tMap').classList.remove('on'); };
+$('tAdd').onclick = () => setMode(mode === 'add' ? null : 'add'); $('tAll').onclick = all;
+$('tPano').onclick = () => { if ($('views').classList.contains('pano')) return closePano(); const c = cur(); if (c) showPano(c.lat, c.lng); else hint('카메라를 먼저 고르세요.', 2500); };
+$('pLook').onclick = look; $('pClose').onclick = closePano; $('pMove').onclick = () => setMode(mode === 'pano' ? null : 'pano');
+$('pDir').onclick = () => { const c = cur(); if (c && pano) { const d = Math.round(pan()) % 360; change(() => c.dir = d); hint(dirName(d) + '으로 갈 때 울리게 했어요.', 2500); } };
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'Escape') setMode(null); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !$('dlg').open) { e.preventDefault(); undo(); } });
+draw(); loadMap();
+</script>
+</body>
+</html>
