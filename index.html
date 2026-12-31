@@ -4,228 +4,134 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rider Log 다운로드</title>
+<meta name="description" content="배달 화면을 읽어 운행과 수입을 저절로 기록하는 라이더 앱">
+<meta name="theme-color" content="#17213A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%2218%2018%2072%2072%22%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2218%22%20fill%3D%22%2317213A%22/%3E%3Cpath%20fill%3D%22%23fff%22%20fill-rule%3D%22evenodd%22%20d%3D%22M54.65%2C62.20%20L55.41%2C62.14%20L51.89%2C54.49%20L48.27%2C54.49%20L50.14%2C42.73%20L56.98%2C42.73%20L57.64%2C42.76%20L57.94%2C42.80%20L58.52%2C42.93%20L59.07%2C43.12%20L59.34%2C43.24%20L59.84%2C43.52%20L60.30%2C43.85%20L60.72%2C44.24%20L60.91%2C44.45%20L61.25%2C44.91%20L61.47%2C45.28%20L61.80%2C45.10%20L66.64%2C55.63%20L67.25%2C54.79%20L67.65%2C54.15%20L68.03%2C53.49%20L68.38%2C52.82%20L68.69%2C52.13%20L68.96%2C51.44%20L69.20%2C50.74%20L69.41%2C50.03%20L69.58%2C49.32%20L69.71%2C48.61%20L69.80%2C47.90%20L69.86%2C47.19%20L69.88%2C46.48%20L69.86%2C45.78%20L69.80%2C45.09%20L69.71%2C44.40%20L69.58%2C43.73%20L69.41%2C43.07%20L69.20%2C42.43%20L68.96%2C41.80%20L68.69%2C41.20%20L68.38%2C40.61%20L68.03%2C40.04%20L67.65%2C39.50%20L67.25%2C38.99%20L66.81%2C38.50%20L66.34%2C38.03%20L65.84%2C37.60%20L65.32%2C37.19%20L64.77%2C36.82%20L64.20%2C36.48%20L63.60%2C36.18%20L62.99%2C35.90%20L62.35%2C35.66%20L61.70%2C35.46%20L61.03%2C35.30%20L60.35%2C35.17%20L59.66%2C35.07%20L58.96%2C35.02%20L58.30%2C35.00%20L43.63%2C35.00%20L38.12%2C69.78%20L45.85%2C69.78%20L47.05%2C62.22%20L53.99%2C62.22%20Z%20M56.52%2C44.05%20L55.91%2C44.13%20L55.31%2C44.28%20L54.72%2C44.51%20L54.16%2C44.81%20L53.63%2C45.17%20L53.14%2C45.60%20L52.70%2C46.07%20L52.32%2C46.59%20L52.00%2C47.14%20L51.75%2C47.72%20L51.58%2C48.31%20L51.49%2C48.91%20L51.47%2C49.50%20L51.53%2C50.08%20L51.68%2C50.63%20L51.78%2C50.90%20L52.03%2C51.39%20L52.18%2C51.62%20L66.89%2C72.66%20L67.11%2C72.85%20L67.24%2C72.92%20L67.53%2C73.00%20L67.85%2C73.00%20L68.17%2C72.92%20L68.32%2C72.85%20L68.60%2C72.66%20L68.83%2C72.41%20L68.93%2C72.26%20L69.06%2C71.96%20L69.09%2C71.80%20L69.11%2C71.64%20L69.07%2C71.34%20L60.42%2C46.33%20L60.16%2C45.83%20L59.84%2C45.38%20L59.45%2C44.98%20L59.01%2C44.65%20L58.77%2C44.51%20L58.25%2C44.28%20L57.70%2C44.13%20L57.12%2C44.05%20Z%22/%3E%3C/svg%3E">
 <style>
-  :root { --bg:#f4f5f7; --card:#fff; --ink:#111827; --sub:#6b7280; --pri:#f26522; --line:#e5e7eb; --warnbg:#fff7ed; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0f1115; --card:#181b21; --ink:#f3f4f6; --sub:#9ca3af; --line:#2a2e36; --warnbg:#2a1d14; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; line-height:1.65; }
-  .wrap { max-width:600px; margin:0 auto; padding:24px 18px 60px; }
-  h1 { font-size:28px; margin:8px 0 4px; }
-  .lead { color:var(--sub); margin:0 0 20px; }
-  .card { background:var(--card); border-radius:18px; padding:18px 18px 14px; margin:14px 0; box-shadow:0 1px 3px rgba(0,0,0,.06); }
-  h2 { font-size:18px; margin:0 0 10px; }
-  h3 { font-size:15px; margin:16px 0 6px; }
-  .btn { display:block; text-align:center; background:var(--pri); color:#fff; text-decoration:none; font-weight:800; font-size:18px; padding:16px; border-radius:14px; }
-  .small { font-size:13px; color:var(--sub); }
-  ol, ul { padding-left:20px; margin:6px 0; }
-  li { margin:6px 0; }
-  b { font-weight:800; }
-  a { color:var(--pri); }
-  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:rgba(242,101,34,.12); color:var(--pri); font-weight:700; }
-  .tip { background:var(--warnbg); border-radius:12px; padding:10px 12px; font-size:13px; margin:10px 0 4px; }
-  .toc { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0; }
-  .toc a { font-size:13px; text-decoration:none; padding:4px 10px; border-radius:99px; border:1px solid var(--line); color:var(--ink); }
-
-  /* ---- 따라 하기 화면 (실제 화면을 단순하게 그린 그림) ---- */
-  .shots { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 2px 10px; margin:0 -4px; }
-  .ph { flex:0 0 200px; scroll-snap-align:start; margin:0; }
-  .scr { height:330px; border-radius:22px; background:#121316; border:3px solid #2b2d33; color:#e8e8ea; font-size:11px; line-height:1.45; padding:10px 10px; position:relative; overflow:hidden; }
-  .ph figcaption { font-size:13px; margin-top:6px; line-height:1.5; }
-  .ph figcaption .n { display:inline-flex; width:20px; height:20px; border-radius:50%; background:var(--pri); color:#fff; font-size:12px; font-weight:800; align-items:center; justify-content:center; margin-right:4px; }
-  .sb { display:flex; justify-content:space-between; color:#9a9ca3; font-size:9px; margin-bottom:8px; }
-  .bar { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; margin:4px 0 12px; }
-  .bar .sp { flex:1; }
-  .row2 { display:flex; align-items:center; gap:8px; }
-  .pill { background:#24262b; border-radius:14px; padding:7px 10px; margin:5px 0; }
-  .muted2 { color:#9a9ca3; }
-  .hl { outline:2.5px solid var(--pri); outline-offset:2px; border-radius:10px; box-shadow:0 0 0 6px rgba(242,101,34,.25); }
-  .hlc { outline:2.5px solid var(--pri); outline-offset:3px; border-radius:50%; box-shadow:0 0 0 7px rgba(242,101,34,.25); }
-  .av { width:24px; height:24px; border-radius:50%; background:linear-gradient(135deg,#6b7280,#374151); display:inline-block; }
-  .logo { width:18px; height:18px; display:inline-block; background:conic-gradient(#34a853 0 25%,#fbbc04 0 50%,#ea4335 0 75%,#4285f4 0); clip-path:polygon(0 0,100% 50%,0 100%); }
-  .chip { display:inline-block; border:1px solid #33363c; border-radius:9px; padding:3px 7px; margin:0 3px 6px 0; font-size:10px; }
-  .banner { height:110px; border-radius:12px; background:linear-gradient(135deg,#6d4aa8,#b77ad6); margin:4px 0 10px; }
-  .line { height:9px; border-radius:5px; background:#2a2c31; margin:7px 0; }
-  .tg { width:30px; height:17px; border-radius:99px; background:#3a3c42; position:relative; flex:0 0 auto; }
-  .tg::after { content:""; position:absolute; left:3px; top:3px; width:11px; height:11px; border-radius:50%; background:#8d9098; }
-  .tg.on { background:#3b82f6; } .tg.on::after { left:16px; background:#fff; }
-  .shield { width:60px; height:60px; border-radius:50%; background:#3a1d1d; margin:18px auto 10px; display:flex; align-items:center; justify-content:center; font-size:26px; color:#ef4444; font-weight:900; }
-  .blue { display:block; width:max-content; margin:10px auto; background:#8ab4f8; color:#0b1f3a; border-radius:99px; padding:5px 16px; font-weight:700; }
-  .pop { position:absolute; right:8px; top:34px; background:#2c2e33; border-radius:14px; padding:9px 12px; font-size:11px; box-shadow:0 6px 18px rgba(0,0,0,.5); }
-  .dlg { position:absolute; left:10px; right:10px; top:105px; background:#2c2e33; border-radius:16px; padding:12px; box-shadow:0 8px 24px rgba(0,0,0,.6); }
-  .dim { position:absolute; inset:0; background:rgba(0,0,0,.45); }
-  .ic { width:22px; height:22px; border-radius:6px; background:#1f2937; color:#f26522; font-weight:900; font-size:13px; display:inline-flex; align-items:center; justify-content:center; }
-  .note { position:absolute; left:10px; right:10px; bottom:10px; font-size:9.5px; color:#b8bac0; border-top:1px solid #2a2c31; padding-top:6px; }
+/* 앱(v212~)과 같은 계기판 디자인. 숫자 글꼴: Barlow Semi Condensed (SIL OFL 1.1, © 2017 The Barlow Project Authors) 숫자만 */
+@font-face { font-family:"RLNum"; font-weight:600; src:url(data:font/woff2;base64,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) format("woff2"); }
+:root { --bg:#EAEEF3; --card:#fff; --cell:#F2F5F8; --ink:#17213A; --sub:#55617A; --line:#DDE3EC; --navy:#17213A; --onnavy:#C6D0E2; --tick:#3B486A; --lit:#FF7A2F; --acc:#C2410C; --hit:#FFEDE3; }
+@media (prefers-color-scheme:dark) { :root { --bg:#0C111C; --card:#161E2F; --cell:#1E273B; --ink:#E9EEF7; --sub:#A3AFC4; --line:#2A3650; --navy:#151E33; --onnavy:#B3BED2; --tick:#2E3A56; --lit:#FF8A47; --acc:#FF8A47; --hit:#33211A; } }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.65 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; word-break:keep-all; overflow-wrap:anywhere; }
+.w { max-width:620px; margin:0 auto; padding:0 20px; }
+p { margin:0; } b { font-weight:700; } a { color:var(--acc); }
+.hero { background:var(--navy); color:#fff; border-radius:0 0 32px 32px; padding:22px 0 30px; text-align:center; }
+.brand { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:700; }
+.ic { width:40px; height:40px; border-radius:11px; box-shadow:0 0 0 1px var(--tick); }
+.gw { position:relative; width:min(330px,100%); margin:14px auto 0; }
+.gw svg { display:block; width:100%; }
+.gw line { stroke:var(--tick); stroke-width:4; stroke-linecap:round; } .gw line.on { stroke:var(--lit); }
+.gi { position:absolute; left:0; right:0; top:32%; color:var(--onnavy); font-size:15px; line-height:1.5; }
+.big { color:#fff; font:600 60px/1.15 RLNum,sans-serif; } .big small { font:600 19px/1 -apple-system,"Noto Sans KR",sans-serif; margin:0 5px 0 3px; }
+h1 { margin:6px 0 8px; font-size:27px; line-height:1.35; letter-spacing:-.6px; font-weight:700; }
+.lead { color:var(--onnavy); font-size:17px; }
+.get { display:block; margin:22px 0 10px; background:#C2410C; color:#fff; text-decoration:none; font-size:19px; font-weight:700; line-height:60px; border-radius:30px; }
+.get:active { filter:brightness(.88); }
+:focus-visible { outline:3px solid var(--lit); outline-offset:3px; }
+.meta { color:var(--onnavy); font-size:15px; } .meta .num { font-family:RLNum,sans-serif; font-size:17px; }
+section { margin-top:44px; scroll-margin-top:16px; }
+h2 { font-size:23px; line-height:1.4; letter-spacing:-.4px; margin:0 0 4px; }
+.intro { color:var(--sub); }
+ol { list-style:none; margin:18px 0 0; padding:0; }
+ol li { display:grid; grid-template-columns:34px minmax(0,1fr); gap:14px; padding-bottom:24px; position:relative; }
+ol li:not(:last-child)::before { content:""; position:absolute; left:16px; top:38px; bottom:2px; width:2px; background:var(--line); }
+.n { width:34px; height:34px; border-radius:50%; background:var(--navy); color:#fff; font:600 19px/34px RLNum,sans-serif; text-align:center; }
+@media (prefers-color-scheme:dark) { .n { background:#33425F; } }
+.b { padding-top:3px; }
+.s { color:var(--sub); font-size:16px; margin-top:4px; }
+.pic { margin-top:12px; background:var(--card); border-radius:20px; padding:14px; font-size:16px; line-height:1.45; }
+.pic .top { display:flex; justify-content:space-between; align-items:center; padding:2px 6px 10px; }
+.r { display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--cell); border-radius:14px; padding:12px 14px; margin-top:6px; }
+.r b { font-weight:600; } .r span, .dlg span { display:block; color:var(--sub); font-size:15px; }
+.hit { background:var(--hit); box-shadow:inset 0 0 0 2px var(--lit); }
+.tap { font-style:normal; font-weight:700; color:var(--acc); background:var(--hit); box-shadow:inset 0 0 0 2px var(--lit); border-radius:12px; padding:7px 14px; }
+.menu, .end { text-align:right; margin-top:14px; padding-bottom:6px; }
+.dlg { background:var(--cell); border-radius:14px; padding:14px; }
+.tg { flex:none; width:46px; height:28px; border-radius:14px; background:#8B97AC; position:relative; } .tg::after { content:""; position:absolute; width:22px; height:22px; top:3px; left:3px; border-radius:50%; background:#fff; }
+.tg.on { background:#0B7A4B; } .tg.on::after { left:21px; }
+.card { background:var(--card); border-radius:20px; padding:4px 20px; margin-top:16px; }
+dl { margin:0; } dl div { padding:16px 0; border-top:1px solid var(--line); } dl div:first-child { border-top:0; }
+dt { font-weight:700; } dd { margin:2px 0 0; color:var(--sub); font-size:16px; }
+details { background:var(--card); border-radius:20px; margin-top:10px; scroll-margin-top:16px; }
+summary { list-style:none; cursor:pointer; padding:17px 20px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:60px; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:""; flex:none; width:9px; height:9px; border:solid var(--sub); border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); } details[open] summary::after { transform:translateY(3px) rotate(225deg); }
+.d { padding:0 20px 20px; } .d p + p { margin-top:10px; } .d .pic { background:none; padding:0; } .d ol { margin-top:16px; } .d ol li:last-child { padding-bottom:0; }
+footer.w { padding:44px 20px 60px; text-align:center; color:var(--sub); font-size:16px; }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="tag">배달 라이더용 · 안드로이드</div>
-  <h1>🛵 Rider Log</h1>
-  <p class="lead">배민커넥트·쿠팡이츠 배달 화면을 자동으로 읽어서 <b>운행 기록, 수익 정리, 목표 달성</b>을 도와주는 라이더 앱이에요.</p>
+<header class="hero"><div class="w">
+  <div class="brand"><svg class="ic" viewBox="18 18 72 72" aria-hidden="true"><rect width="108" height="108" fill="#17213A"/><path fill="#fff" fill-rule="evenodd" d="M54.65,62.20 L55.41,62.14 L51.89,54.49 L48.27,54.49 L50.14,42.73 L56.98,42.73 L57.64,42.76 L57.94,42.80 L58.52,42.93 L59.07,43.12 L59.34,43.24 L59.84,43.52 L60.30,43.85 L60.72,44.24 L60.91,44.45 L61.25,44.91 L61.47,45.28 L61.80,45.10 L66.64,55.63 L67.25,54.79 L67.65,54.15 L68.03,53.49 L68.38,52.82 L68.69,52.13 L68.96,51.44 L69.20,50.74 L69.41,50.03 L69.58,49.32 L69.71,48.61 L69.80,47.90 L69.86,47.19 L69.88,46.48 L69.86,45.78 L69.80,45.09 L69.71,44.40 L69.58,43.73 L69.41,43.07 L69.20,42.43 L68.96,41.80 L68.69,41.20 L68.38,40.61 L68.03,40.04 L67.65,39.50 L67.25,38.99 L66.81,38.50 L66.34,38.03 L65.84,37.60 L65.32,37.19 L64.77,36.82 L64.20,36.48 L63.60,36.18 L62.99,35.90 L62.35,35.66 L61.70,35.46 L61.03,35.30 L60.35,35.17 L59.66,35.07 L58.96,35.02 L58.30,35.00 L43.63,35.00 L38.12,69.78 L45.85,69.78 L47.05,62.22 L53.99,62.22 Z M56.52,44.05 L55.91,44.13 L55.31,44.28 L54.72,44.51 L54.16,44.81 L53.63,45.17 L53.14,45.60 L52.70,46.07 L52.32,46.59 L52.00,47.14 L51.75,47.72 L51.58,48.31 L51.49,48.91 L51.47,49.50 L51.53,50.08 L51.68,50.63 L51.78,50.90 L52.03,51.39 L52.18,51.62 L66.89,72.66 L67.11,72.85 L67.24,72.92 L67.53,73.00 L67.85,73.00 L68.17,72.92 L68.32,72.85 L68.60,72.66 L68.83,72.41 L68.93,72.26 L69.06,71.96 L69.09,71.80 L69.11,71.64 L69.07,71.34 L60.42,46.33 L60.16,45.83 L59.84,45.38 L59.45,44.98 L59.01,44.65 L58.77,44.51 L58.25,44.28 L57.70,44.13 L57.12,44.05 Z"/></svg>Rider Log</div>
+  <div class="gw" role="img" aria-label="앱 홈 화면 예시: 퇴근까지 3시간 40분"><svg viewBox="0 0 330 236" aria-hidden="true"><line class="on" x1="59.3" y1="213.0" x2="40.3" y2="224.0"/><line class="on" x1="48.1" y1="204.1" x2="33.4" y2="210.6"/><line class="on" x1="43.3" y1="191.6" x2="28.0" y2="196.5"/><line class="on" x1="39.8" y1="178.6" x2="24.1" y2="181.9"/><line class="on" x1="37.7" y1="165.4" x2="21.8" y2="167.1"/><line class="on" x1="37.0" y1="152.0" x2="21.0" y2="152.0"/><line class="on" x1="37.7" y1="138.6" x2="21.8" y2="136.9"/><line class="on" x1="39.8" y1="125.4" x2="24.1" y2="122.1"/><line class="on" x1="43.3" y1="112.4" x2="28.0" y2="107.5"/><line class="on" x1="48.1" y1="99.9" x2="33.4" y2="93.4"/><line class="on" x1="59.3" y1="91.0" x2="40.3" y2="80.0"/><line class="on" x1="61.4" y1="76.8" x2="48.5" y2="67.4"/><line class="on" x1="69.9" y1="66.4" x2="58.0" y2="55.6"/><line class="on" x1="79.4" y1="56.9" x2="68.6" y2="45.0"/><line class="on" x1="89.8" y1="48.4" x2="80.4" y2="35.5"/><line class="on" x1="101.0" y1="41.1" x2="93.0" y2="27.3"/><line class="on" x1="112.9" y1="35.1" x2="106.4" y2="20.4"/><line class="on" x1="125.4" y1="30.3" x2="120.5" y2="15.0"/><line class="on" x1="138.4" y1="26.8" x2="135.1" y2="11.1"/><line class="on" x1="151.6" y1="24.7" x2="149.9" y2="8.8"/><line class="on" x1="165.0" y1="30.0" x2="165.0" y2="8.0"/><line class="on" x1="178.4" y1="24.7" x2="180.1" y2="8.8"/><line class="on" x1="191.6" y1="26.8" x2="194.9" y2="11.1"/><line class="on" x1="204.6" y1="30.3" x2="209.5" y2="15.0"/><line class="on" x1="217.1" y1="35.1" x2="223.6" y2="20.4"/><line class="on" x1="229.0" y1="41.1" x2="237.0" y2="27.3"/><line x1="240.2" y1="48.4" x2="249.6" y2="35.5"/><line x1="250.6" y1="56.9" x2="261.4" y2="45.0"/><line x1="260.1" y1="66.4" x2="272.0" y2="55.6"/><line x1="268.6" y1="76.8" x2="281.5" y2="67.4"/><line x1="270.7" y1="91.0" x2="289.7" y2="80.0"/><line x1="281.9" y1="99.9" x2="296.6" y2="93.4"/><line x1="286.7" y1="112.4" x2="302.0" y2="107.5"/><line x1="290.2" y1="125.4" x2="305.9" y2="122.1"/><line x1="292.3" y1="138.6" x2="308.2" y2="136.9"/><line x1="293.0" y1="152.0" x2="309.0" y2="152.0"/><line x1="292.3" y1="165.4" x2="308.2" y2="167.1"/><line x1="290.2" y1="178.6" x2="305.9" y2="181.9"/><line x1="286.7" y1="191.6" x2="302.0" y2="196.5"/><line x1="281.9" y1="204.1" x2="296.6" y2="210.6"/><line x1="270.7" y1="213.0" x2="289.7" y2="224.0"/></svg>
+    <div class="gi" aria-hidden="true">퇴근까지<div class="big">3<small>시간</small>40<small>분</small></div>23:20 퇴근 예상</div></div>
+  <h1>배달만 하세요.<br>기록은 저절로 쌓여요.</h1>
+  <p class="lead">배민커넥트와 쿠팡이츠 화면을 읽어<br>운행, 수입, 목표를 대신 정리해요.</p>
+  <a class="get" href="apk/RiderLog.apk" download>앱 받기</a>
+  <p class="meta"><span id="ver"></span>안드로이드 8.0 이상</p>
+</div></header>
 
-  <a class="btn" href="apk/RiderLog.apk">⬇️ 최신 버전 받기 (APK)</a>
-  <p class="small" style="text-align:center;margin-top:8px"><span id="ver"></span>안드로이드 8.0 이상 · 플레이 스토어 밖에서 설치하는 앱이에요</p>
-  <div class="toc"><a href="#install">설치</a><a href="#protect">Play 프로텍트에 막힐 때</a><a href="#restrict">자동 인식 켜기</a><a href="#setup">처음 설정</a><a href="#perm">권한 설명</a><a href="#trouble">문제 해결</a></div>
+<main class="w">
+<section id="install">
+  <h2>1. 설치하기</h2>
+  <p class="intro">처음 한 번만 하면 돼요. 다음부터는 앱 안에서 업데이트해요.</p>
+  <ol>
+    <li><div class="n">1</div><div class="b"><p>위의 <b>앱 받기</b>를 누르세요.</p><p class="s">"유해할 수 있는 파일"이라고 나오면 <b>그래도 다운로드</b>를 누르세요.</p></div></li>
+    <li><div class="n">2</div><div class="b"><p>받은 <b>RiderLog.apk</b>를 여세요.</p><p class="s">"출처를 알 수 없는 앱"이라고 나오면 <b>설정</b>을 눌러 <b>이 출처 허용</b>을 켜고 뒤로 돌아오세요.</p></div></li>
+    <li><div class="n">3</div><div class="b"><p><b>Play 프로텍트</b> 창이 뜨면 <b>세부정보 더보기</b>를 누르고 <b>그래도 설치</b>를 누르세요.</p><p class="s">플레이 스토어 밖에서 받았고 화면 읽기 권한을 쓰는 앱이라 뜨는 안내예요. 버튼이 없으면 <a href="#protect">Play 프로텍트에 막힐 때</a>를 보세요.</p></div></li>
+    <li><div class="n">4</div><div class="b"><p>앱을 열고 홈의 <b>반가워요</b> 카드에서 권한을 차례로 허용하세요.</p></div></li>
+  </ol>
+</section>
 
-  <div class="card" id="install">
-    <h2>📲 설치 방법</h2>
-    <ol>
-      <li>위 버튼을 눌러 <b>RiderLog.apk</b>를 받아요. "유해할 수 있는 파일" 안내가 나오면 <b>그래도 다운로드</b>를 눌러요.</li>
-      <li>받은 파일을 열어요. <b>"출처를 알 수 없는 앱"</b> 안내가 나오면 <b>설정 → 이 출처 허용</b>을 켜고 뒤로 돌아와요.</li>
-      <li><b>Play 프로텍트</b> 창이 뜨면 <b>"세부정보 더보기" → "그래도 설치"</b>를 눌러요. 화면 읽기 권한을 쓰는 앱이라 경고가 뜰 수 있어요.<br>
-        <span class="small">"그래도 설치" 버튼이 없고 설치가 막히면 → <a href="#protect">아래 방법</a>으로 잠깐 꺼 주세요.</span></li>
-      <li>설치가 끝나면 앱을 열고, 홈 맨 위 <b>"반가워요" 카드</b>에서 권한을 차례로 허용해요.</li>
-    </ol>
-    <div class="tip">💡 이 과정은 <b>처음 한 번만</b> 해요. 이후 업데이트는 앱 안에서 받기 때문에 보통 다시 할 필요가 없어요.</div>
-  </div>
+<section id="restrict">
+  <h2>2. 자동 인식 켜기</h2>
+  <p class="intro">배달 화면을 읽으려면 꼭 필요해요. 스토어 밖에서 받은 앱은 안드로이드가 이 권한을 한 번 잠가 두기 때문에, 아래처럼 풀어 주세요.</p>
+  <ol>
+    <li><div class="n">1</div><div class="b"><p>앱 홈의 <b>허용하러 가기</b>를 누르고, 목록에서 <b>Rider Log · 화면 읽기</b>를 누르세요.</p><div class="pic" role="img" aria-label="설치된 앱 목록에서 Rider Log 화면 읽기를 누르는 그림"><div class="top"><b>설치된 앱</b></div><div class="r hit"><div><b>Rider Log · 화면 읽기</b><span>사용 안 함</span></div></div></div></div></li><li><div class="n">2</div><div class="b"><p><b>제한된 설정</b> 창이 뜨면 <b>확인</b>을 눌러 닫으세요. 창이 안 뜨고 바로 켜지면 여기서 끝이에요.</p><p class="s">이 창을 한 번 봐야 다음 메뉴가 생겨요.</p><div class="pic" role="img" aria-label="제한된 설정 창에서 확인을 누르는 그림"><div class="dlg"><b>제한된 설정</b><span>보안을 위해 이 설정은 현재 사용할 수 없습니다.</span><div class="end"><em class="tap">확인</em></div></div></div></div></li><li><div class="n">3</div><div class="b"><p>앱 홈으로 돌아와 <b>앱 정보</b>를 누르고, 오른쪽 위 <b>점 세 개</b>에서 <b>제한된 설정 허용</b>을 누르세요.</p><p class="s">지문이나 비밀번호로 한 번 확인해요.</p><div class="pic" role="img" aria-label="앱 정보 화면의 점 세 개 메뉴에서 제한된 설정 허용을 누르는 그림"><div class="top"><b>애플리케이션 정보</b><em class="tap">⋮</em></div><div class="r"><div><b>Rider Log</b><span>설치됨</span></div></div><div class="menu"><em class="tap">제한된 설정 허용</em></div></div></div></li><li><div class="n">4</div><div class="b"><p>다시 <b>Rider Log · 화면 읽기</b>로 가서 스위치를 켜세요.</p><div class="pic" role="img" aria-label="화면 읽기 스위치를 켠 그림"><div class="top"><b>Rider Log · 화면 읽기</b></div><div class="r hit"><div><b>사용 중</b></div><i class="tg on"></i></div></div></div></li>
+  </ol>
+</section>
 
-  <div class="card" id="protect">
-    <h2>🛡️ Play 프로텍트에 설치가 막힐 때</h2>
-    <p class="small" style="margin:0 0 6px">옆으로 넘겨 보세요 →</p>
-    <div class="shots">
-      <figure class="ph">
-        <div class="scr">
-          <div class="sb"><span>3:31</span><span>📶 93</span></div>
-          <div class="row2" style="margin-bottom:12px"><span class="logo"></span><span style="flex:1"></span><span>🔔</span><span class="av hlc"></span></div>
-          <span class="chip">인기 차트</span><span class="chip">프리미엄</span><span class="chip">Windows PC</span>
-          <div class="banner"></div>
-          <div class="line" style="width:70%"></div><div class="line" style="width:45%"></div>
-          <div class="line" style="width:80%;margin-top:16px"></div><div class="line" style="width:55%"></div>
-        </div>
-        <figcaption><span class="n">1</span><b>Play 스토어</b>를 열고 오른쪽 위 <b>내 프로필 사진</b>을 눌러요.</figcaption>
-      </figure>
-      <figure class="ph">
-        <div class="scr">
-          <div class="sb"><span>3:31</span><span>📶 93</span></div>
-          <div class="pill row2" style="padding:9px 10px"><span class="av"></span><div><div style="font-weight:700">내 이름</div><div class="muted2" style="font-size:9px">내 구글 계정</div></div></div>
-          <div class="pill">Google 계정 관리</div>
-          <div class="pill">앱 및 기기 관리</div>
-          <div class="pill">알림 및 혜택</div>
-          <div class="pill">결제 및 정기 결제</div>
-          <div class="pill hl" style="font-weight:700">🛡 Play 프로텍트</div>
-          <div class="pill">라이브러리</div>
-        </div>
-        <figcaption><span class="n">2</span>메뉴에서 <b>Play 프로텍트</b>를 눌러요.</figcaption>
-      </figure>
-      <figure class="ph">
-        <div class="scr">
-          <div class="sb"><span>3:31</span><span>📶 93</span></div>
-          <div class="bar">← Play 프로텍트<span class="sp"></span><span class="hl" style="padding:0 3px">⚙</span></div>
-          <div class="shield">!</div>
-          <div style="text-align:center;font-weight:700;font-size:12px">Play 프로텍트 검사 사용 설정</div>
-          <div class="muted2" style="text-align:center;font-size:9.5px;margin-top:4px">보안을 위해 Play 프로텍트를 사용 설정하여 Play 스토어 외부에서 설치된 앱을 검사하세요.</div>
-          <span class="blue">사용 설정</span>
-        </div>
-        <figcaption><span class="n">3</span>오른쪽 위 <b>⚙ 톱니바퀴</b>를 눌러요.</figcaption>
-      </figure>
-      <figure class="ph">
-        <div class="scr">
-          <div class="sb"><span>3:30</span><span>📶 93</span></div>
-          <div class="bar">← Play 프로텍트 설정</div>
-          <div class="muted2" style="font-size:10px">일반</div>
-          <div class="row2 hl" style="margin:8px 0;padding:6px"><div style="flex:1"><div style="font-weight:700">Play 프로텍트로 앱 검사</div><div class="muted2" style="font-size:9.5px">기기를 검사하여 위험한 앱이 있는지 알려 줍니다</div></div><span class="tg"></span></div>
-          <div class="row2" style="margin:10px 0;padding:0 6px"><div style="flex:1"><div>위험한 앱 감지 기능 개선</div><div class="muted2" style="font-size:9.5px">알 수 없는 앱을 Google에 전송합니다</div></div><span class="tg"></span></div>
-          <div class="note">ⓘ 앱 검사가 일시중지되었습니다. 내일 자동으로 다시 사용 설정됩니다.</div>
-        </div>
-        <figcaption><span class="n">4</span><b>Play 프로텍트로 앱 검사</b>를 꺼요. 그다음 받은 RiderLog.apk를 다시 열어 설치해요.</figcaption>
-      </figure>
-    </div>
-    <div class="tip">⚠️ 설치가 끝나면 <b>같은 곳에서 다시 켜 주세요.</b> 깜빡해도 다음 날 자동으로 다시 켜져요. 꺼 두는 건 설치하는 동안만이에요.</div>
-  </div>
+<section id="setup">
+  <h2>3. 처음 설정</h2>
+  <p class="intro">2분이면 끝나요. 나중에 바꿀 수 있어요.</p>
+  <div class="card"><dl>
+    <div><dt>하루 목표</dt><dd>목표 탭에서 금액, 건수, 시간 중 하나로 정해요. 고정비를 넣으면 하루 목표 금액을 대신 계산해 줘요.</dd></div>
+    <div><dt>쉬는 날</dt><dd>목표 탭의 달력에서 매주 쉬는 요일을 골라요.</dd></div>
+    <div><dt>집 위치와 소리</dt><dd>오른쪽 위 설정에서 집 위치, 음성, 단속카메라 알림을 정해요.</dd></div>
+    <div><dt>배터리 최적화 제외</dt><dd>꼭 하지 않아도 되지만, 켜 두면 운행 중 기록이 잘 안 끊겨요.</dd></div>
+  </dl></div>
+</section>
 
-  <div class="card" id="restrict">
-    <h2>🤖 자동 인식 켜기 (제한된 설정 허용)</h2>
-    <p style="margin:0 0 8px">플레이 스토어 밖에서 받은 앱은 안드로이드가 <b>화면 읽기(접근성) 권한을 한 번 잠가 둬요.</b> 스위치가 회색이거나 "제한된 설정" 창이 뜨면 아래처럼 풀어 주세요. 처음 한 번만 하면 돼요.</p>
-    <p class="small" style="margin:0 0 6px">옆으로 넘겨 보세요 →</p>
-    <div class="shots">
-      <figure class="ph">
-        <div class="scr">
-          <div class="sb"><span>3:50</span><span>📶 89</span></div>
-          <div class="bar">← 설치된 앱</div>
-          <div class="row2 pill" style="padding:9px 10px"><span class="ic">R</span><div style="flex:1">Rider Log · 화면 읽기<div class="muted2" style="font-size:9px">사용 안 함</div></div></div>
-          <div class="line" style="width:60%;margin-top:14px"></div><div class="line" style="width:40%"></div>
-          <div class="dim"></div>
-          <div class="dlg"><div style="font-weight:700;font-size:12px">제한된 설정</div><div class="muted2" style="font-size:10px;margin:6px 0 10px">보안을 위해 이 설정은 현재 사용할 수 없습니다.</div><div style="text-align:right"><span class="hl" style="padding:2px 8px;color:#8ab4f8;font-weight:700">확인</span></div></div>
-        </div>
-        <figcaption><span class="n">1</span>앱의 <b>"허용하러 가기"</b> → <b>Rider Log · 화면 읽기</b>를 눌러요. 이 창이 뜨면 <b>확인</b>을 눌러 닫아요. <span class="small">(이걸 한 번 눌러야 다음 단계 메뉴가 생겨요)</span></figcaption>
-      </figure>
-      <figure class="ph">
-        <div class="scr">
-          <div class="sb"><span>3:52</span><span>📶 89</span></div>
-          <div class="bar">‹ 애플리케이션 정보<span class="sp"></span><span class="hl" style="padding:0 6px;font-size:16px">⋮</span></div>
-          <div class="row2" style="margin-bottom:10px"><span class="ic">R</span><div>Rider Log<div class="muted2" style="font-size:9px">설치됨</div></div></div>
-          <div class="pill">알림<div style="color:#8ab4f8;font-size:9.5px">허용됨</div></div>
-          <div class="pill">권한<div style="color:#8ab4f8;font-size:9.5px">알림 및 위치</div></div>
-          <div class="pill">사용 시간</div>
-          <div class="pill">기본으로 설정</div>
-        </div>
-        <figcaption><span class="n">2</span>앱 홈 카드의 <b>"앱 정보"</b> 버튼을 눌러요. <span class="small">(또는 설정 → 애플리케이션 → Rider Log)</span> 오른쪽 위 <b>⋮</b>를 눌러요.</figcaption>
-      </figure>
-      <figure class="ph">
-        <div class="scr">
-          <div class="sb"><span>3:52</span><span>📶 89</span></div>
-          <div class="bar">‹ 애플리케이션 정보</div>
-          <div class="row2" style="margin-bottom:10px"><span class="ic">R</span><div>Rider Log<div class="muted2" style="font-size:9px">설치됨</div></div></div>
-          <div class="pill">알림</div>
-          <div class="pill">권한</div>
-          <div class="pill">사용 시간</div>
-          <div class="pop hl">제한된 설정 허용</div>
-        </div>
-        <figcaption><span class="n">3</span><b>제한된 설정 허용</b>을 누르고, 지문이나 비밀번호로 확인해요.</figcaption>
-      </figure>
-      <figure class="ph">
-        <div class="scr">
-          <div class="sb"><span>3:53</span><span>📶 89</span></div>
-          <div class="bar">← Rider Log · 화면 읽기</div>
-          <div class="row2 pill hl" style="padding:10px"><div style="flex:1;font-weight:700">사용 중</div><span class="tg on"></span></div>
-          <div class="muted2" style="font-size:10px;margin-top:10px">배달 앱 화면에서 콜·수락·픽업·완료와 금액을 읽어 운행 기록에 남겨요.</div>
-        </div>
-        <figcaption><span class="n">4</span>다시 <b>Rider Log · 화면 읽기</b>로 가서 켜요. 이제 회색이 아니에요.</figcaption>
-      </figure>
-    </div>
-    <div class="tip">💡 스위치가 막혀 있으면 앱 홈의 반가워요 카드에 <b>"앱 정보"</b> 버튼이 보여요. 한 번 허용하면 업데이트해도 그대로 유지돼요.</div>
-  </div>
+<section id="trouble">
+  <h2>막힐 때</h2>
+  <details id="protect"><summary>Play 프로텍트 때문에 설치가 안 돼요</summary><div class="d"><p>설치하는 동안만 잠깐 끄면 돼요.</p><ol><li><div class="n">1</div><div class="b"><p><b>Play 스토어</b>를 열고 오른쪽 위 <b>내 프로필 사진</b>을 누르세요.</p></div></li><li><div class="n">2</div><div class="b"><p>메뉴에서 <b>Play 프로텍트</b>를 누르세요.</p><div class="pic" role="img" aria-label="Play 스토어 메뉴에서 Play 프로텍트를 누르는 그림"><div class="r"><div><b>앱 및 기기 관리</b></div></div><div class="r hit"><div><b>Play 프로텍트</b></div></div><div class="r"><div><b>라이브러리</b></div></div></div></div></li><li><div class="n">3</div><div class="b"><p>오른쪽 위 <b>톱니바퀴</b>를 누르고 <b>Play 프로텍트로 앱 검사</b>를 끄세요.</p><div class="pic" role="img" aria-label="Play 프로텍트로 앱 검사를 끄는 그림"><div class="top"><b>Play 프로텍트 설정</b></div><div class="r hit"><div><b>Play 프로텍트로 앱 검사</b></div><i class="tg"></i></div></div></div></li><li><div class="n">4</div><div class="b"><p>받아 둔 <b>RiderLog.apk</b>를 다시 열어 설치하세요.</p></div></li><li><div class="n">5</div><div class="b"><p>설치가 끝나면 <b>같은 곳에서 다시 켜 주세요.</b></p><p class="s">깜빡해도 다음 날 저절로 켜져요.</p></div></li></ol></div></details>
+  <details id="samsung"><summary>"차단됨"이라고 떠요 (삼성 폰)</summary><div class="d"><p>삼성의 <b>자동 차단</b>이 켜져 있으면 스토어 밖의 앱을 설치할 수 없어요.</p><p><b>설정 → 보안 및 개인정보 보호 → 자동 차단</b>을 잠깐 끄고 설치한 뒤 다시 켜 주세요.</p></div></details>
+  <details id="notinstalled"><summary>"앱이 설치되지 않았습니다"라고 떠요</summary><div class="d"><p>다른 곳에서 받은 Rider Log가 이미 깔려 있으면 덮어쓰지 못할 수 있어요.</p><p><b>먼저 지우지 마세요. 지우면 기록도 같이 지워져요.</b> 앱을 알려 준 사람에게 물어봐 주세요.</p></div></details>
+  <details id="norecord"><summary>배달했는데 기록이 안 쌓여요</summary><div class="d"><p>홈에 <b>권한이 꺼져 있어요</b>가 보이면 눌러서 다시 켜 주세요. 폰이 앱을 정리하면서 화면 읽기를 끌 때가 있어요.</p><p>배터리 최적화 제외를 켜 두면 덜 꺼져요.</p></div></details>
+  <details id="update"><summary>업데이트는 어떻게 해요?</summary><div class="d"><p>새 버전이 나오면 홈에 안내가 떠요. 직접 확인하려면 <b>설정</b> 맨 아래 <b>앱 정보</b>에서 <b>확인</b>을 누르세요.</p><p>운행 중이면 일시 정지한 뒤 업데이트해 주세요. 기록은 그대로 남아요.</p></div></details>
+</section>
 
-  <div class="card" id="setup">
-    <h2>⚙️ 처음 설정 (2분)</h2>
-    <ul>
-      <li><b>권한</b>: 홈 맨 위 <b>반가워요 카드</b>에서 위치 · 알림 · 배달 화면 자동 인식을 차례로 허용해요. 배터리 최적화 제외는 선택이지만 켜 두면 운행 중 기록이 잘 안 끊겨요.</li>
-      <li><b>집 위치·소리</b>: 설정에서 집 위치("지금 위치" 또는 지도), 음성 비서, 단속카메라 경고, 게임 효과음을 정해요.</li>
-      <li><b>목표</b>: 아래 <b>목표</b> 탭에서 하루 목표, <b>달력</b>(쉬는 날), <b>고정비</b>(월세·보험 등)를 정해요. 고정비를 넣으면 하루 목표가 자동으로 계산돼요.</li>
-    </ul>
-  </div>
-
-  <div class="card" id="perm">
-    <h2>🔐 권한은 왜 필요해요?</h2>
-    <ul>
-      <li><b>위치</b>: 운행 동선, 주행 거리, 가게·동네별 기록</li>
-      <li><b>알림</b>: 운행 중 상태 표시와 목표·리포트 알림 (안드로이드 13 이상)</li>
-      <li><b>화면 읽기(접근성)</b>: 배민커넥트·쿠팡이츠 화면에서 콜·수락·픽업·완료와 금액을 자동으로 기록</li>
-    </ul>
-    <p class="small">은행 알림이나 문자는 읽지 않아요. 기록은 <b>내 폰 안에</b> 저장되고 로그인도 필요 없어요. 기록 공유는 설정에서 내가 직접 켜야만 작동하고, GPS 동선은 따로 한 번 더 동의해야 보내요.</p>
-  </div>
-
-  <div class="card">
-    <h2>🔄 업데이트</h2>
-    <p style="margin:0">앱의 <b>설정 → 앱 정보 → 확인</b>을 누르면 새 버전을 받아요. 새 버전이 있으면 홈에도 안내가 떠요. 운행 중이면 일시정지한 뒤 업데이트해 주세요. 기록은 그대로 남아요.</p>
-  </div>
-
-  <div class="card" id="trouble">
-    <h2>🧰 문제 해결</h2>
-    <h3>설치 버튼을 눌러도 "차단됨"이라고 떠요 (삼성)</h3>
-    <p style="margin:0">삼성 <b>자동 차단</b>이 켜져 있으면 스토어 밖 앱 설치가 아예 막혀요. <b>설정 → 보안 및 개인정보 보호 → 자동 차단</b>을 잠깐 끄고 설치한 뒤 다시 켜 주세요.</p>
-    <h3>"앱이 설치되지 않았습니다"가 떠요</h3>
-    <p style="margin:0">예전에 다른 곳에서 받은 Rider Log가 깔려 있으면 서명이 달라서 덮어쓰기가 안 될 수 있어요. 알려 준 사람에게 먼저 물어봐 주세요. (지우면 기록도 지워져요)</p>
-    <h3>배달했는데 기록이 안 쌓여요</h3>
-    <p style="margin:0">홈에 "권한이 꺼져 있어요"가 보이면 눌러서 다시 켜 주세요. 폰이 앱을 정리하면서 화면 읽기가 꺼질 때가 있어요. 배터리 최적화 제외를 켜 두면 줄어들어요.</p>
-  </div>
-
-  <p class="small" style="text-align:center">문제가 있으면 알려 준 사람에게 화면 캡처와 함께 말해 주세요.</p>
-</div>
+<section id="perm">
+  <h2>권한과 개인정보</h2>
+  <div class="card"><dl>
+    <div><dt>위치</dt><dd>운행 동선과 주행 거리, 동네별 기록에 써요.</dd></div>
+    <div><dt>알림</dt><dd>운행 중 상태와 목표를 상단바에 보여 줘요.</dd></div>
+    <div><dt>화면 읽기(접근성)</dt><dd>배민커넥트와 쿠팡이츠 화면에서 콜, 픽업, 완료, 금액을 읽어요.</dd></div>
+    <div><dt>기록은 내 폰에 저장돼요</dt><dd>로그인이 없고, 은행 알림이나 문자는 읽지 않아요. 기록 공유는 내가 설정에서 켤 때만 되고, GPS 동선은 한 번 더 동의해야 보내요.</dd></div>
+  </dl></div>
+</section>
+</main>
+<footer class="w">안 풀리는 문제가 있으면 화면을 캡처해서<br>앱을 알려 준 사람에게 보내 주세요.</footer>
 <script>
-  fetch('apk/version.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
-    const n = (t || '').trim(); if (/^\d+$/.test(n)) document.getElementById('ver').textContent = 'v1.0.' + n + ' · ';
+  fetch('apk/version.txt', { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const n = (t || '').trim(); if (/^\d+$/.test(n)) document.getElementById('ver').innerHTML = '버전 <span class="num">1.0.' + n + '</span>, ';
   }).catch(() => {});
+  // 접힌 항목으로 바로 오는 링크(#protect 등)는 펼쳐서 보여 줌
+  function openHash() { const e = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (e && e.tagName === 'DETAILS') { e.open = true; e.scrollIntoView(); } }
+  addEventListener('hashchange', openHash); openHash();
 </script>
 </body>
 </html>
